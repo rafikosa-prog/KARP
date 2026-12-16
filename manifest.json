@@ -1,0 +1,17 @@
+{
+  "name": "KARP – Karta Analizy Rany Powikłanej",
+  "short_name": "KARP",
+  "description": "System wspomagania decyzji klinicznych w ocenie i leczeniu ran powikłanych",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
