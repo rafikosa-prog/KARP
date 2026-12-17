@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B2239" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KARP" />
+  <title>KARP – Karta Analizy Rany Powikłanej</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="app-icon-link" rel="icon" type="image/png" href="" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --navy: #0B2239;
+      --navy-mid: #16324F;
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --green: #059669;
+      --green-bg: #ECFDF5;
+      --green-border: #A7F3D0;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --blue-border: #BFDBFE;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F1F5F9 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 20px 36px 20px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .splash-logo-box {
+      width: min(76vw, 310px);
+      animation: splashLogoIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-author {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.3px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: splashAuthorIn 0.65s ease 0.45s forwards;
+      text-align: center;
+    }
+    @keyframes splashLogoIn {
+      0% { opacity: 0; transform: scale(0.82); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes splashAuthorIn {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0B2239 0%, #1E293B 100%);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      border-bottom: 3px solid var(--teal);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .author-top {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #5EEAD4;
+      margin-bottom: 2px;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: #CBD5E1;
+      margin: 2px 0 0 0;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(13,148,136,0.25);
+      color: #5EEAD4;
+      border: 1px solid rgba(94,234,212,0.35);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    @media (min-width: 768px) {
+      .header-actions { width: auto; }
+    }
+    .btn-reset {
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #F8FAFC;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #334155; }
+
+    .cases-panel {
+      max-width: 1120px;
+      margin: 10px auto 0 auto;
+      padding: 0 12px;
+    }
+    .cases-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .cases-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cases-toggle {
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: var(--navy);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cases-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .cases-body.collapsed {
+      display: none;
+    }
+    .patient-quick-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (min-width: 720px) {
+      .patient-quick-list { grid-template-columns: repeat(3, 1fr); }
+    }
+    .patient-quick-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.78rem;
+    }
+    .patient-quick-item:hover {
+      border-color: var(--teal);
+      background: #F0FDFA;
+    }
+
+    .mobile-triage-bar {
+      max-width: 1120px;
+      margin: 10px auto 0 auto;
+      padding: 0 12px;
+    }
+    .triage-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .triage-strip.level-3 { background: var(--red-bg); border-color: var(--red-border); color: #991B1B; }
+    .triage-strip.level-2 { background: var(--amber-bg); border-color: var(--amber-border); color: #92400E; }
+    .triage-strip.level-1 { background: var(--blue-bg); border-color: var(--blue-border); color: #1E40AF; }
+    .triage-strip.level-0 { background: var(--green-bg); border-color: var(--green-border); color: #065F46; }
+
+    .stepper-wrap {
+      max-width: 1120px;
+      margin: 10px auto;
+      padding: 0 12px;
+    }
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 768px) {
+      .stepper-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .step-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .step-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+      box-shadow: 0 2px 6px rgba(11,34,57,0.2);
+    }
+    .step-btn.done {
+      background: var(--green-bg);
+      color: #065F46;
+      border-color: var(--green-border);
+    }
+
+    .main-container {
+      max-width: 1120px;
+      margin: 0 auto 40px auto;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .main-container { grid-template-columns: 1.65fr 1fr; align-items: start; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 4px 0;
+    }
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0 0 14px 0;
+    }
+    .section-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13,148,136,0.15);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .chip-btn.selected {
+      background: var(--teal-dark);
+      color: #FFFFFF;
+      border-color: var(--teal-dark);
+    }
+    .chip-btn.danger.selected {
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .chip-btn.warn.selected {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .karp-option {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 6px;
+      text-align: left;
+      font-size: 0.84rem;
+    }
+    .karp-option.selected {
+      background: #F0FDFA;
+      border: 2px solid var(--teal);
+      font-weight: 700;
+    }
+    .karp-code {
+      font-family: monospace;
+      font-weight: 800;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+    }
+
+    .slider-row {
+      margin-bottom: 10px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal-dark);
+      height: 24px;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-nav {
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-prev {
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+    .btn-next {
+      background: var(--teal-dark);
+      color: #FFFFFF;
+      flex: 1;
+      max-width: 260px;
+    }
+
+    .alert-card {
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      border: 1px solid;
+      font-size: 0.8rem;
+    }
+    .alert-card.red { background: var(--red-bg); border-color: var(--red-border); color: #991B1B; }
+    .alert-card.amber { background: var(--amber-bg); border-color: var(--amber-border); color: #92400E; }
+    .alert-card.blue { background: var(--blue-bg); border-color: var(--blue-border); color: #1E40AF; }
+    .alert-card.green { background: var(--green-bg); border-color: var(--green-border); color: #065F46; }
+    .alert-title { font-weight: 800; margin-bottom: 3px; display: block; }
+
+    .rec-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .rec-header {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .rec-meta {
+      font-size: 0.78rem;
+      color: #334155;
+      margin: 2px 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      max-width: 380px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 10000;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splashScreen" onclick="dismissSplash()">
+    <div class="splash-center">
+      <div class="splash-logo-box">
+        <img src="logo.jpg" alt="Logo KARP" style="width:100%;height:auto;display:block;border-radius:16px;" />
+      </div>
+    </div>
+    <div class="splash-author">mgr Rafał Markowski</div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="logo-wrap" title="Logo KARP">
+          <img src="logo.jpg" alt="KARP" style="width:100%;height:100%;object-fit:contain;border-radius:10px;display:block;" />
+        </div>
+        <div>
+          <div class="author-top">autor mgr Rafał Markowski</div>
+          <h1 class="brand-title">KARP <span class="badge-pill">CDSS</span></h1>
+          <p class="brand-sub">Karta Analizy Rany Powikłanej</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-reset" onclick="toggleCasesPanel()">▼ Przypadki i Pacjenci (<span id="quickPatientCount">0</span>/15)</button>
+        <button type="button" class="btn-reset" onclick="resetForm()">Wyczyść</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="cases-panel">
+    <div class="cases-box">
+      <div class="cases-header">
+        <div style="font-size:0.78rem;font-weight:800;color:#0F172A;">
+          Lista pacjentów (max 15) i przypadki demonstracyjne
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <span style="font-size:0.72rem;font-weight:700;color:#64748B;">Kolejność:</span>
+          <button type="button" id="sortAlphaBtn" class="chip-btn selected" style="padding:4px 9px;font-size:0.72rem;" onclick="setPatientSortMode('alpha')">Alfabetycznie (A–Z)</button>
+          <button type="button" id="sortNumericBtn" class="chip-btn" style="padding:4px 9px;font-size:0.72rem;" onclick="setPatientSortMode('numeric')">Liczbowo (0–9)</button>
+          <button type="button" class="cases-toggle" onclick="toggleCasesPanel()"><span id="casesToggleLabel">Rozwiń</span></button>
+        </div>
+      </div>
+
+      <div id="casesPanelBody" class="cases-body collapsed">
+        <div class="grid-2" style="margin-bottom:10px;align-items:end;">
+          <div>
+            <label style="font-size:0.74rem;font-weight:700;display:block;margin-bottom:4px;">Przypadki demonstracyjne (po jednym dla modułów):</label>
+            <select id="demoSelect" class="select-field" style="padding:8px 10px;font-size:0.8rem;" onchange="loadDemoCase(this.value)">
+              <option value="">-- Wybierz przypadek --</option>
+              <option value="ozg_01">KARP-01: OŻG – podudzie, kompresja 40 mmHg (ABI 0,95)</option>
+              <option value="tet_02">KARP-02: Niedokrwienie – paluch, sucha martwica</option>
+              <option value="ozg_mix">KARP-03: Mieszane – ABI 0,65, wysięk obfity</option>
+              <option value="zsc_red">KARP-04: ZSC – niedokrwienie i infekcja</option>
+              <option value="odl_iv">KARP-05: Odleżyna IV st. – pięta, sucha martwica</option>
+              <option value="poop_krw">KARP-06: Pooperacyjna – wysięk krwisty i podminowanie</option>
+              <option value="opar_07">KARP-07: Oparzenie – włóknik i ból</option>
+              <option value="atyp_08">KARP-08: Rana atypowa – zapach i wysięk</option>
+              <option value="niezn_00">KARP-00: Etiologia nieznana – diagnostyka</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn-nav btn-next" style="max-width:none;width:100%;padding:9px 12px;font-size:0.8rem;" onclick="saveCurrentPatientToList()">💾 Zapisz bieżącego pacjenta do listy (max 15)</button>
+          </div>
+        </div>
+
+        <div style="font-size:0.74rem;font-weight:800;color:#334155;text-transform:uppercase;">
+          Wprowadzeni pacjenci:
+        </div>
+        <div id="quickPatientList" class="patient-quick-list">
+          <div style="font-size:0.78rem;color:#64748B;">Brak wprowadzonych pacjentów na liście.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mobile-triage-bar">
+    <div id="triageStrip" class="triage-strip level-0">
+      <div>
+        <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;opacity:0.8;">Status kliniczny</div>
+        <div id="triageStripText" style="font-size:0.85rem;font-weight:800;">Brak wskazań do pilnej konsultacji</div>
+      </div>
+      <a href="#alertsPanel" style="font-size:0.76rem;font-weight:800;text-decoration:none;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,0.07);color:inherit;">
+        Alerty (<span id="alertCountBadge">0</span>) ↓
+      </a>
+    </div>
+  </div>
+
+  <nav class="stepper-wrap" id="stepperNav"></nav>
+
+  <main class="main-container">
+    <section class="card" id="stepContainer"></section>
+
+    <aside class="card" id="alertsPanel">
+      <h2 class="card-title">Silnik Decyzyjny</h2>
+      <p class="card-desc">Analiza bezpieczeństwa i blokad terapeutycznych na żywo</p>
+      <div id="alertsList"></div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="clockModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 4px 0;font-size:1rem;font-weight:800;" id="clockModalTitle">Wskaż kierunek na tarczy zegara</h3>
+      <p style="margin:0 0 10px 0;font-size:0.76rem;color:#64748B;">Godz. 12:00 = głowa pacjenta | Godz. 6:00 = stopy pacjenta</p>
+
+      <div style="position:relative;width:240px;height:240px;margin:0 auto;">
+        <svg id="clockSvg" viewBox="0 0 240 240" width="240" height="240" style="touch-action:none;cursor:pointer;">
+          <circle cx="120" cy="120" r="110" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+          <g opacity="0.16" fill="#0F172A">
+            <circle cx="120" cy="58" r="14"/>
+            <rect x="104" y="76" width="32" height="52" rx="10"/>
+            <rect x="88" y="80" width="12" height="44" rx="6"/>
+            <rect x="140" y="80" width="12" height="44" rx="6"/>
+            <rect x="105" y="132" width="12" height="56" rx="6"/>
+            <rect x="123" y="132" width="12" height="56" rx="6"/>
+          </g>
+          <text x="120" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">12 (Głowa)</text>
+          <text x="215" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">3</text>
+          <text x="120" y="222" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">6 (Stopy)</text>
+          <text x="25" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">9</text>
+          <line id="clockHand" x1="120" y1="120" x2="120" y2="38" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="120" cy="120" r="7" fill="#0F172A"/>
+          <circle id="clockKnob" cx="120" cy="38" r="10" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div style="margin:10px 0;font-weight:800;font-size:1.05rem;color:#0F172A;">
+        Wybrana godzina: <span id="clockHourDisplay" style="color:#DC2626;">12:00</span>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:12px;" id="quickHours"></div>
+
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-nav btn-prev" style="flex:1;" onclick="closeClockModal()">Anuluj</button>
+        <button type="button" class="btn-nav btn-next" style="flex:1;" onclick="confirmClockHour()">Zatwierdź</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    function dismissSplash() {
+      const sp = document.getElementById('splashScreen');
+      if (sp) sp.classList.add('hide');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        dismissSplash();
+      }, 1650);
+    });
+
+    (function setupPwaManifestAndIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = '#0B2239';
+        ctx.fillStyle = '#0B2239';
+        ctx.lineWidth = 18;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.save();
+        ctx.translate(20, 12);
+        ctx.scale(0.78, 0.78);
+
+        ctx.beginPath();
+        ctx.moveTo(180, 78);
+        ctx.bezierCurveTo(225, 22, 315, 22, 355, 68);
+        ctx.bezierCurveTo(295, 66, 235, 72, 180, 78);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(518, 135);
+        ctx.bezierCurveTo(468, 74, 345, 64, 235, 104);
+        ctx.bezierCurveTo(155, 133, 115, 186, 138, 232);
+        ctx.bezierCurveTo(108, 262, 74, 294, 56, 322);
+        ctx.bezierCurveTo(96, 312, 134, 292, 162, 266);
+        ctx.bezierCurveTo(235, 305, 365, 302, 478, 242);
+        ctx.bezierCurveTo(505, 227, 526, 208, 542, 192);
+        ctx.bezierCurveTo(522, 186, 505, 180, 492, 174);
+        ctx.bezierCurveTo(506, 162, 515, 148, 518, 135);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(138, 232);
+        ctx.bezierCurveTo(104, 230, 66, 254, 48, 294);
+        ctx.bezierCurveTo(82, 284, 114, 268, 146, 248);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(345, 288);
+        ctx.bezierCurveTo(355, 324, 325, 352, 285, 352);
+        ctx.bezierCurveTo(302, 328, 322, 306, 345, 288);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(398, 104);
+        ctx.bezierCurveTo(372, 136, 376, 184, 412, 214);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(332, 152);
+        ctx.lineTo(364, 152);
+        ctx.lineTo(364, 120);
+        ctx.lineTo(392, 120);
+        ctx.lineTo(392, 152);
+        ctx.lineTo(424, 152);
+        ctx.lineTo(424, 180);
+        ctx.lineTo(392, 180);
+        ctx.lineTo(392, 212);
+        ctx.lineTo(364, 212);
+        ctx.lineTo(364, 180);
+        ctx.lineTo(332, 180);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(468, 152, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '900 84px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('KARP', 300, 424);
+        ctx.restore();
+
+        const pngDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('app-icon-link').href = pngDataUrl;
+        document.getElementById('apple-icon-link').href = pngDataUrl;
+
+        const manifest = {
+          name: 'KARP – Karta Analizy Rany Powikłanej',
+          short_name: 'KARP',
+          description: 'System wspomagania decyzji klinicznych w ocenie i leczeniu ran powikłanych',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FFFFFF',
+          theme_color: '#0B2239',
+          icons: [
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+      } catch (e) {}
+    })();
+
+    const KARP_CATEGORIES = [
+      { code: 'KARP-01', name: 'Owrzodzenie żylne goleni (OŻG)' },
+      { code: 'KARP-02', name: 'Owrzodzenie tętnicze / niedokrwienne' },
+      { code: 'KARP-03', name: 'Owrzodzenie mieszane (tętniczo-żylne)' },
+      { code: 'KARP-04', name: 'Zespół stopy cukrzycowej (ZSC)' },
+      { code: 'KARP-05', name: 'Odleżyna / uszkodzenie z ucisku' },
+      { code: 'KARP-06', name: 'Rana pooperacyjna / pourazowa trudno gojąca się' },
+      { code: 'KARP-07', name: 'Oparzenie (faza przewlekła / powikłana)' },
+      { code: 'KARP-08', name: 'Rana atypowa / specjalistyczna (nowotworowa, piodermia, zapalenie naczyń)' },
+      { code: 'KARP-00', name: 'Etiologia nieznana / w trakcie diagnostyki różnicowej' }
+    ];
+
+    const DRESSINGS_DB = {
+      hydrogel: {
+        name: 'Opatrunek hydrożelowy',
+        substance: 'Hydrofilowe polimery o wysokiej zawartości wody',
+        mechanism: 'Nawilżanie łożyska rany, wspomaganie autolitycznego oczyszczania martwicy poprzez aktywację enzymów proteolitycznych',
+        phase: 'Faza oczyszczania',
+        examples: 'Intrasite Gel, Purilon Gel, Hydrosorb Gel'
+      },
+      hydrocolloid: {
+        name: 'Opatrunek hydrokoloidowy',
+        substance: 'Karboksymetyloceluloza (CMC), pektyny, żelatyna',
+        mechanism: 'Tworzenie żelu w kontakcie z wysiękiem, utrzymanie wilgotnego środowiska sprzyjającego angiogenezie i ziarninowaniu',
+        phase: 'Faza proliferacji',
+        examples: 'Granuflex, Comfeel Plus, Hydrocoll'
+      },
+      alginate: {
+        name: 'Opatrunek alginianowy',
+        substance: 'Sole wapniowe alginianu pochodzenia naturalnego',
+        mechanism: 'Wysoka absorpcja wysięku, tworzenie żelu dopasowującego się do rany, działanie hemostatyczne',
+        phase: 'Faza oczyszczania i wczesna proliferacja',
+        examples: 'Kaltostat, Suprasorb A, Algisite M'
+      },
+      foam: {
+        name: 'Opatrunek piankowy',
+        substance: 'Pianka poliuretanowa o strukturze porowatej',
+        mechanism: 'Kontrolowana absorpcja wysięku, utrzymanie wilgotnego środowiska, ochrona mechaniczna tkanek',
+        phase: 'Faza proliferacji',
+        examples: 'Allevyn, Mepilex, Biatain'
+      },
+      silver: {
+        name: 'Opatrunek ze srebrem',
+        substance: 'Jony srebra (Ag⁺)',
+        mechanism: 'Działanie przeciwdrobnoustrojowe poprzez uszkodzenie błon komórkowych bakterii oraz hamowanie ich namnażania',
+        phase: 'Faza zapalna',
+        examples: 'Aquacel Ag, Acticoat, Silvercel'
+      },
+      honey: {
+        name: 'Opatrunek z miodem medycznym',
+        substance: 'Standaryzowany miód medyczny',
+        mechanism: 'Działanie osmotyczne, przeciwbakteryjne i przeciwzapalne, redukcja biofilmu',
+        phase: 'Faza oczyszczania i zapalna',
+        examples: 'Medihoney, Activon'
+      },
+      collagen: {
+        name: 'Opatrunek kolagenowy',
+        substance: 'Kolagen typu I',
+        mechanism: 'Tworzenie rusztowania dla fibroblastów, wiązanie metaloproteinaz macierzy (MMP) i wspomaganie regeneracji',
+        phase: 'Faza proliferacji',
+        examples: 'Promogran, Suprasorb C'
+      },
+      silicone: {
+        name: 'Opatrunek silikonowy (atraumatyczny)',
+        substance: 'Miękki silikon medyczny',
+        mechanism: 'Ochrona nowo powstałej tkanki, minimalizacja urazu i bólu przy zmianie opatrunku',
+        phase: 'Wsparcie w różnych fazach gojenia',
+        examples: 'Mepitel, Atrauman Silicone'
+      },
+      phmb: {
+        name: 'Opatrunek z poliheksanidem (PHMB)',
+        substance: 'Poliheksanid (PHMB)',
+        mechanism: 'Działanie antyseptyczne poprzez uszkadzanie błon komórkowych drobnoustrojów',
+        phase: 'Faza zapalna',
+        examples: 'Suprasorb X + PHMB, Kerlix AMD'
+      },
+      iodine: {
+        name: 'Opatrunek jodowy',
+        substance: 'Jodopowidon lub kadeksomer jodu',
+        mechanism: 'Stopniowe uwalnianie jodu, szerokie działanie bakteriobójcze i kontrola biofilmu',
+        phase: 'Faza zapalna',
+        examples: 'Iodosorb, Betadine Tulle'
+      },
+      charcoal: {
+        name: 'Opatrunek węglowy',
+        substance: 'Węgiel aktywny',
+        mechanism: 'Adsorpcja nieprzyjemnych zapachów i toksyn bakteryjnych',
+        phase: 'Leczenie objawowe',
+        examples: 'Carboflex, Actisorb Silver 220'
+      },
+      sap: {
+        name: 'Opatrunek superabsorpcyjny',
+        substance: 'Polimery superabsorpcyjne (SAP)',
+        mechanism: 'Bardzo wysoka zdolność pochłaniania wysięku oraz jego trwałego zatrzymywania pod uciskiem',
+        phase: 'Faza zapalna / obfity wysięk',
+        examples: 'Zetuvit Plus, DryMax'
+      }
+    };
+
+    const DEFAULT_STATE = {
+      step: 1,
+      patientId: '',
+      age: '',
+      sex: 'K',
+      location: '',
+      side: 'P',
+      karpCode: 'KARP-01',
+      pressureStage: 'II',
+      diagnosisStatus: 'Potwierdzona',
+      dynamics: 'Pierwsza wizyta',
+      localInfection: [],
+      spreadingInfection: [],
+      systemicSymptoms: [],
+      painRest: 0,
+      painChange: 0,
+      comorbidities: [],
+      pulseDorsalis: 'Wyczuwalne',
+      pulseTibialis: 'Wyczuwalne',
+      abi: '',
+      abiUnreliable: false,
+      tbi: '',
+      offloading: 'Tak',
+      nutritionStatus: 'Prawidłowy',
+      bmi: '',
+      albumin: '',
+      hydrationStatus: 'Prawidłowe',
+      substances: [],
+      substanceOther: '',
+      lengthCm: '',
+      widthCm: '',
+      depthDomCm: '',
+      depthMaxCm: '',
+      depthMaxHour: '12:00',
+      undermining: 'Nieobecne',
+      underminingFrom: '12:00',
+      underminingTo: '3:00',
+      underminingCm: '',
+      tunneling: 'Nieobecne',
+      tunnelHour: '6:00',
+      tunnelCm: '',
+      deepStructure: 'Brak (naskórek/skóra)',
+      probeToBone: false,
+      necrosisDry: 0,
+      slough: 20,
+      granulation: 80,
+      exudateAmount: 'Umiarkowany',
+      exudateType: 'Surowiczy',
+      odorBefore: 'Nieobecny',
+      odorAfter: 'Nieobecny',
+      selectedQuadrant: 'Q1',
+      quadrants: {
+        Q1: 'Prawidłowy',
+        Q2: 'Prawidłowy',
+        Q3: 'Prawidłowy',
+        Q4: 'Prawidłowy'
+      },
+      surroundingSkin: ['Zdrowa'],
+      notes: ''
+    };
+
+    let state = loadSavedState();
+    let clockTarget = null;
+    let tempHour = '12:00';
+    let patientSortMode = 'alpha';
+    const MAX_PATIENTS_LIMIT = 15;
+    const PATIENTS_STORAGE_KEY = 'karp_patients_list_v1';
+
+    function parseNum(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).trim().replace(',', '.');
+      if (!cleaned) return NaN;
+      return parseFloat(cleaned);
+    }
+
+    function isPerfusionRelevant() {
+      if (state.karpCode === 'KARP-05') {
+        return state.comorbidities.includes('Miażdżyca / PAD') || state.comorbidities.includes('Cukrzyca');
+      }
+      return true;
+    }
+
+    function toggleCasesPanel() {
+      const body = document.getElementById('casesPanelBody');
+      const label = document.getElementById('casesToggleLabel');
+      if (!body) return;
+      const isCollapsed = body.classList.toggle('collapsed');
+      if (label) label.textContent = isCollapsed ? 'Rozwiń' : 'Zwiń';
+    }
+
+    function setPatientSortMode(mode) {
+      patientSortMode = mode === 'numeric' ? 'numeric' : 'alpha';
+      const alphaBtn = document.getElementById('sortAlphaBtn');
+      const numBtn = document.getElementById('sortNumericBtn');
+      if (alphaBtn) alphaBtn.classList.toggle('selected', patientSortMode === 'alpha');
+      if (numBtn) numBtn.classList.toggle('selected', patientSortMode === 'numeric');
+      renderPatientsList();
+    }
+
+    function loadPatientsList() {
+      try {
+        const raw = localStorage.getItem(PATIENTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.slice(0, MAX_PATIENTS_LIMIT) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePatientsList(list) {
+      try {
+        localStorage.setItem(PATIENTS_STORAGE_KEY, JSON.stringify((list || []).slice(0, MAX_PATIENTS_LIMIT)));
+      } catch (e) {}
+    }
+
+    function saveCurrentPatientToList() {
+      const trimmedId = String(state.patientId || '').trim();
+      if (!trimmedId) {
+        showToast('Uzupełnij ID / Inicjały pacjenta w Kroku 1.');
+        return;
+      }
+      const list = loadPatientsList();
+      const idx = list.findIndex(p => String(p.patientId || '').trim().toLowerCase() === trimmedId.toLowerCase());
+      const entry = Object.assign({}, JSON.parse(JSON.stringify(state)), {
+        patientId: trimmedId,
+        savedAt: new Date().toISOString()
+      });
+
+      if (idx >= 0) {
+        list[idx] = entry;
+        savePatientsList(list);
+        renderPatientsList();
+        showToast('Zaktualizowano pacjenta na liście.');
+        return;
+      }
+
+      if (list.length >= MAX_PATIENTS_LIMIT) {
+        showToast('Osiągnięto limit 15 pacjentów na liście.');
+        return;
+      }
+
+      list.push(entry);
+      savePatientsList(list);
+      renderPatientsList();
+      showToast('Dodano pacjenta do listy (max 15).');
+    }
+
+    function selectPatientFromList(index) {
+      const sorted = getSortedPatientsList();
+      const chosen = sorted[index];
+      if (!chosen) return;
+      state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(JSON.stringify(chosen)));
+      saveState();
+      renderAll();
+      showToast('Wczytano kartę: ' + state.patientId);
+    }
+
+    function getSortedPatientsList() {
+      const list = loadPatientsList().slice(0, MAX_PATIENTS_LIMIT);
+      if (patientSortMode === 'numeric') {
+        list.sort((a, b) => {
+          const numA = parseInt(String(a.patientId || '').replace(/\D+/g, ''), 10);
+          const numB = parseInt(String(b.patientId || '').replace(/\D+/g, ''), 10);
+          const hasA = !isNaN(numA);
+          const hasB = !isNaN(numB);
+          if (hasA && hasB && numA !== numB) return numA - numB;
+          if (hasA && !hasB) return -1;
+          if (!hasA && hasB) return 1;
+          return String(a.patientId || '').localeCompare(String(b.patientId || ''), 'pl', { numeric: true });
+        });
+      } else {
+        list.sort((a, b) => String(a.patientId || '').localeCompare(String(b.patientId || ''), 'pl', { sensitivity: 'base' }));
+      }
+      return list;
+    }
+
+    function renderPatientsList() {
+      const listEl = document.getElementById('quickPatientList');
+      const cntEl = document.getElementById('quickPatientCount');
+      const sorted = getSortedPatientsList();
+      if (cntEl) cntEl.textContent = sorted.length;
+      if (!listEl) return;
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<div style="font-size:0.78rem;color:#64748B;">Brak wprowadzonych pacjentów na liście (limit: 15).</div>';
+        return;
+      }
+      listEl.innerHTML = sorted.map((p, idx) => `
+        <button type="button" class="patient-quick-item" onclick="selectPatientFromList(${idx})">
+          <div>
+            <div style="font-weight:800;color:#0F172A;">${escapeHtml(p.patientId)}</div>
+            <div style="font-size:0.7rem;color:#64748B;">${escapeHtml(p.karpCode || '')} • ${escapeHtml(p.location || 'Brak lokalizacji')}</div>
+          </div>
+          <span class="karp-code">Otwórz</span>
+        </button>
+      `).join('');
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem('karp_cdss_state_v6');
+        if (raw) {
+          return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('karp_cdss_state_v6', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetForm() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const demoSel = document.getElementById('demoSelect');
+      if (demoSel) demoSel.value = '';
+      saveState();
+      renderAll();
+      showToast('Formularz wyczyszczony.');
+    }
+
+    function loadDemoCase(key) {
+      if (!key) return;
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+      if (key === 'ozg_01') {
+        Object.assign(base, {
+          patientId: 'PAC-01', age: '64', sex: 'K',
+          location: 'Podudzie przyśrodkowe', side: 'L',
+          karpCode: 'KARP-01', diagnosisStatus: 'Potwierdzona',
+          comorbidities: ['Przewlekła niewydolność żylna'],
+          pulseDorsalis: 'Wyczuwalne', pulseTibialis: 'Wyczuwalne',
+          abi: '0,95', offloading: 'Nie dotyczy',
+          lengthCm: '4,5', widthCm: '3,2', depthDomCm: '0,2', depthMaxCm: '0,4', depthMaxHour: '6:00',
+          necrosisDry: 0, slough: 15, granulation: 85,
+          exudateAmount: 'Umiarkowany', exudateType: 'Surowiczy',
+          quadrants: { Q1: 'Prawidłowy', Q2: 'Maceracja', Q3: 'Prawidłowy', Q4: 'Prawidłowy' },
+          surroundingSkin: ['Obrzęk', 'Maceracja']
+        });
+      } else if (key === 'tet_02') {
+        Object.assign(base, {
+          patientId: 'PAC-02', age: '72', sex: 'M',
+          location: 'Paluch stopy', side: 'P',
+          karpCode: 'KARP-02', diagnosisStatus: 'Potwierdzona',
+          painRest: 6, painChange: 5,
+          comorbidities: ['Miażdżyca / PAD'],
+          pulseDorsalis: 'Brak', pulseTibialis: 'Osłabione',
+          abi: '0,44', offloading: 'Tak',
+          lengthCm: '2,0', widthCm: '1,8', depthDomCm: '0,3', depthMaxCm: '0,5', depthMaxHour: '6:00',
+          necrosisDry: 80, slough: 10, granulation: 10,
+          exudateAmount: 'Brak / sucha', exudateType: 'Surowiczy',
+          surroundingSkin: ['Suchość / łuszczenie']
+        });
+      } else if (key === 'ozg_mix') {
+        Object.assign(base, {
+          patientId: 'PAC-03', age: '74', sex: 'K',
+          location: '1/3 dalsza podudzia – okolica kostki przyśrodkowej', side: 'L',
+          karpCode: 'KARP-03', diagnosisStatus: 'Potwierdzona',
+          painRest: 4, painChange: 6,
+          comorbidities: ['Przewlekła niewydolność żylna', 'Miażdżyca / PAD'],
+          pulseDorsalis: 'Osłabione', pulseTibialis: 'Osłabione',
+          abi: '0,65', offloading: 'Nie dotyczy',
+          nutritionStatus: 'Prawidłowy', bmi: '26,1', hydrationStatus: 'Prawidłowe',
+          lengthCm: '5,5', widthCm: '4,0', depthDomCm: '0,3', depthMaxCm: '0,5', depthMaxHour: '6:00',
+          necrosisDry: 0, slough: 40, granulation: 60,
+          exudateAmount: 'Obfity', exudateType: 'Surowiczy',
+          odorBefore: 'Obecny', odorAfter: 'Nieobecny',
+          quadrants: { Q1: 'Prawidłowy', Q2: 'Maceracja', Q3: 'Maceracja', Q4: 'Prawidłowy' },
+          surroundingSkin: ['Obrzęk', 'Wyprysk / wyprzenie']
+        });
+      } else if (key === 'zsc_red') {
+        Object.assign(base, {
+          patientId: 'PAC-04', age: '68', sex: 'M',
+          location: 'Podeszwa stopy – głowa I kości śródstopia', side: 'P',
+          karpCode: 'KARP-04', diagnosisStatus: 'Potwierdzona',
+          localInfection: ['Nieprzyjemny zapach', 'Wzmożony wysięk/ropa'],
+          spreadingInfection: ['Rozprzestrzeniający się rumień (>2 cm)'],
+          painRest: 2, painChange: 4,
+          comorbidities: ['Cukrzyca', 'Miażdżyca / PAD'],
+          pulseDorsalis: 'Brak', pulseTibialis: 'Osłabione',
+          abi: '0,46', offloading: 'Nie',
+          nutritionStatus: 'Ryzyko niedożywienia', bmi: '29,4', hydrationStatus: 'Prawidłowe',
+          substances: ['Nikotyna (papierosy / e-papierosy)'],
+          lengthCm: '3,2', widthCm: '2,5', depthDomCm: '0,4', depthMaxCm: '1,6', depthMaxHour: '5:00',
+          deepStructure: 'Kość', probeToBone: true,
+          necrosisDry: 0, slough: 65, granulation: 35,
+          exudateAmount: 'Obfity', exudateType: 'Ropny',
+          odorBefore: 'Obecny', odorAfter: 'Obecny',
+          quadrants: { Q1: 'Hiperkeratoza', Q2: 'Hiperkeratoza', Q3: 'Maceracja', Q4: 'Prawidłowy' },
+          surroundingSkin: ['Rumień', 'Hiperkeratoza']
+        });
+      } else if (key === 'odl_iv') {
+        Object.assign(base, {
+          patientId: 'PAC-05', age: '82', sex: 'K',
+          location: 'Pięta', side: 'P',
+          karpCode: 'KARP-05', pressureStage: 'IV', diagnosisStatus: 'Potwierdzona',
+          painRest: 3, painChange: 5,
+          comorbidities: ['Niewydolność serca', 'Niedokrwistość'],
+          offloading: 'Tak',
+          nutritionStatus: 'Niedożywienie', bmi: '18,2', albumin: '2,7 g/dl', hydrationStatus: 'Cechy odwodnienia',
+          lengthCm: '4,0', widthCm: '3,5', depthDomCm: '0,5', depthMaxCm: '1,2', depthMaxHour: '6:00',
+          necrosisDry: 70, slough: 20, granulation: 10,
+          exudateAmount: 'Skąpy', exudateType: 'Surowiczy',
+          surroundingSkin: ['Rumień']
+        });
+      } else if (key === 'poop_krw') {
+        Object.assign(base, {
+          patientId: 'PAC-06', age: '56', sex: 'M',
+          location: 'Powłoki brzuszne – rana po laparotomii', side: 'Linia pośrodkowa',
+          karpCode: 'KARP-06', diagnosisStatus: 'Potwierdzona',
+          painRest: 3, painChange: 5,
+          lengthCm: '7,0', widthCm: '2,2', depthDomCm: '0,8', depthMaxCm: '1,5', depthMaxHour: '12:00',
+          undermining: 'Obecne', underminingFrom: '11:00', underminingTo: '2:00', underminingCm: '1,4',
+          necrosisDry: 0, slough: 25, granulation: 75,
+          exudateAmount: 'Obfity', exudateType: 'Krwisty',
+          quadrants: { Q1: 'Zwałowane (epibole)', Q2: 'Prawidłowy', Q3: 'Prawidłowy', Q4: 'Prawidłowy' },
+          surroundingSkin: ['Zdrowa']
+        });
+      } else if (key === 'opar_07') {
+        Object.assign(base, {
+          patientId: 'PAC-07', age: '43', sex: 'M',
+          location: 'Przedramię', side: 'P',
+          karpCode: 'KARP-07', diagnosisStatus: 'Potwierdzona',
+          painRest: 5, painChange: 7,
+          lengthCm: '6,0', widthCm: '4,5', depthDomCm: '0,2', depthMaxCm: '0,4', depthMaxHour: '3:00',
+          necrosisDry: 0, slough: 50, granulation: 50,
+          exudateAmount: 'Umiarkowany', exudateType: 'Surowiczo-krwisty',
+          surroundingSkin: ['Rumień']
+        });
+      } else if (key === 'atyp_08') {
+        Object.assign(base, {
+          patientId: 'PAC-08', age: '69', sex: 'K',
+          location: 'Skóra klatki piersiowej', side: 'L',
+          karpCode: 'KARP-08', diagnosisStatus: 'Potwierdzona',
+          painRest: 4, painChange: 5,
+          lengthCm: '5,0', widthCm: '4,2', depthDomCm: '0,4', depthMaxCm: '0,8', depthMaxHour: '9:00',
+          necrosisDry: 0, slough: 35, granulation: 65,
+          exudateAmount: 'Obfity', exudateType: 'Mętny / gęsty',
+          odorBefore: 'Obecny', odorAfter: 'Obecny',
+          surroundingSkin: ['Rumień']
+        });
+      } else if (key === 'niezn_00') {
+        Object.assign(base, {
+          patientId: 'PAC-09', age: '59', sex: 'K',
+          location: 'Podudzie boczne', side: 'P',
+          karpCode: 'KARP-00', diagnosisStatus: 'Nieustalona',
+          painRest: 3, painChange: 4,
+          lengthCm: '3,0', widthCm: '2,4', depthDomCm: '0,2', depthMaxCm: '0,4', depthMaxHour: '6:00',
+          necrosisDry: 0, slough: 30, granulation: 70,
+          exudateAmount: 'Skąpy', exudateType: 'Surowiczy',
+          surroundingSkin: ['Suchość / łuszczenie']
+        });
+      }
+
+      state = base;
+      saveState();
+      renderAll();
+      showToast('Wczytano przypadek testowy.');
+    }
+
+    function evaluateRules() {
+      const alerts = [];
+      let maxLevel = 0;
+
+      const addAlert = (level, type, title, desc) => {
+        if (level > maxLevel) maxLevel = level;
+        alerts.push({ level, type, title, desc });
+      };
+
+      if (state.systemicSymptoms.length > 0 || state.spreadingInfection.length > 0) {
+        addAlert(
+          3, 'red',
+          'RED FLAG: Zakażenie szerzące się lub ogólnoustrojowe',
+          'Stwierdzono objawy szerzenia się infekcji (' + [...state.spreadingInfection, ...state.systemicSymptoms].join(', ') + '). Konieczna pilna interwencja lekarska. Odradzane opatrunki okluzyjne (hydrokoloidy/folie).'
+        );
+      }
+
+      const abiVal = parseNum(state.abi);
+      const tbiVal = parseNum(state.tbi);
+      if (isPerfusionRelevant() && ((!isNaN(abiVal) && abiVal < 0.5) || (!isNaN(tbiVal) && tbiVal < 0.3))) {
+        addAlert(
+          3, 'red',
+          'RED FLAG: Krytyczne niedokrwienie kończyny',
+          `Wskaźnik perfuzji krytycznie obniżony (${!isNaN(abiVal) && abiVal < 0.5 ? 'ABI = ' + abiVal : 'TBI = ' + tbiVal}). Pilna konsultacja naczyniowa przed agresywnym opracowaniem rany.`
+        );
+      }
+
+      const effectiveDeep = getEffectiveDeepStructure();
+      if (state.probeToBone || ['Kość', 'Staw', 'Naczynie'].includes(effectiveDeep) || (state.karpCode === 'KARP-05' && state.pressureStage === 'IV')) {
+        addAlert(
+          3, 'red',
+          'RED FLAG: Zajęcie struktur głębokich',
+          `Wykryto odsłonięcie struktur głębokich (${effectiveDeep}${state.probeToBone ? ', test Probe-to-Bone dodatni' : ''}). Wymagana diagnostyka obrazowa i konsultacja lekarska.`
+        );
+      }
+
+      if (['KARP-01', 'KARP-03'].includes(state.karpCode)) {
+        if (state.abiUnreliable && isNaN(tbiVal)) {
+          addAlert(
+            2, 'amber',
+            'Ograniczenie kompresji: Niewiarygodny wynik ABI',
+            'Przy niepodatnych tętnicach (ABI > 1,3) wykonaj pomiar paluch–ramię (TBI) przed włączeniem pełnej kompresjoterapii.'
+          );
+        } else if (!isNaN(abiVal) && abiVal >= 0.5 && abiVal < 0.8) {
+          addAlert(
+            2, 'amber',
+            'Ograniczenie kompresji: Owrzodzenie mieszane (ABI ' + abiVal + ')',
+            'Pełny ucisk (40 mmHg) przeciwwskazany. Rozważ kompresję zmodyfikowaną (zredukowany ucisk 20–30 mmHg) po ocenie naczyniowej.'
+          );
+        } else if (isNaN(abiVal) && !state.abiUnreliable) {
+          addAlert(
+            1, 'blue',
+            'Wymagany pomiar ABI przed kompresjoterapią',
+            'Ścieżka ' + state.karpCode + ' wymaga udokumentowania wskaźnika ABI/TBI przed doborem klasy ucisku.'
+          );
+        }
+      }
+
+      const isFootOrHeel = /stop|pięt|palc|śródstop/i.test(state.location) || ['KARP-02', 'KARP-04'].includes(state.karpCode);
+      const isIschemic = isPerfusionRelevant() && ((!isNaN(abiVal) && abiVal < 0.8) || state.pulseDorsalis === 'Brak');
+      if (state.necrosisDry > 0 && isFootOrHeel && isIschemic) {
+        addAlert(
+          2, 'amber',
+          'Ochrona suchej martwicy',
+          'Sucha martwica na niedokrwionej stopie/pięcie powinna pozostać sucha i stabilna do czasu oceny naczyniowej. Nie stosuj hydrożeli ani opatrunków okluzyjnych.'
+        );
+      }
+
+      if (['KARP-04', 'KARP-05'].includes(state.karpCode) && state.offloading === 'Nie') {
+        addAlert(
+          2, 'amber',
+          'Brak odciążenia miejscowego',
+          'Bez wdrożenia odciążenia (but odciążający, wkładka, materac przeciwodleżynowy) gojenie w ścieżce ' + state.karpCode + ' jest utrudnione.'
+        );
+      }
+
+      if (state.localInfection.length >= 2 || state.odorAfter === 'Obecny') {
+        addAlert(
+          1, 'amber',
+          'Podejrzenie zakażenia miejscowego lub biofilmu',
+          'Obecne wykładniki miejscowe lub zapach utrzymujący się po oczyszczeniu. Wskazana antyseptyka miejscowa i opatrunek przeciwdrobnoustrojowy.'
+        );
+      }
+
+      if (state.nutritionStatus === 'Niedożywienie' || state.hydrationStatus === 'Cechy odwodnienia') {
+        addAlert(
+          1, 'blue',
+          'Czynnik ogólnoustrojowy: Niedożywienie lub odwodnienie',
+          'Deficyt białkowo-energetyczny lub odwodnienie spowalnia regenerację tkanek. Rozważ wsparcie żywieniowe i nawodnienie.'
+        );
+      }
+      if (state.substances.includes('Nikotyna (papierosy / e-papierosy)')) {
+        addAlert(
+          1, 'blue',
+          'Czynnik ryzyka: Nikotynizm',
+          'Nikotyna pogarsza mikrokrążenie i utlenowanie tkanek rany.'
+        );
+      }
+
+      if (state.karpCode === 'KARP-00' || state.diagnosisStatus === 'Nieustalona') {
+        addAlert(
+          1, 'blue',
+          'Etiologia nieustalona (KARP-00)',
+          'Rana wymaga poszerzonej diagnostyki różnicowej i konsultacji specjalistycznej.'
+        );
+      }
+
+      return { alerts, maxLevel };
+    }
+
+    function getEffectiveDeepStructure() {
+      if (state.karpCode === 'KARP-05') {
+        const map = {
+          'I': 'Nieuszkodzony naskórek (rumień nieblednący)',
+          'II': 'Naskórek / skóra właściwa',
+          'III': 'Tkanka podskórna (tłuszczowa)',
+          'IV': 'Kość / ścięgno / mięsień (wg stopnia IV)',
+          'Nieokreślony': 'Pokryte martwicą – głębokość nieokreślona',
+          'DTI': 'Uszkodzenie tkanek głębokich (DTI)'
+        };
+        return map[state.pressureStage] || 'Tkanka podskórna';
+      }
+      return state.deepStructure;
+    }
+
+    function generateRecommendations() {
+      const recs = [];
+      const hasSystemicOrSpreading = state.systemicSymptoms.length > 0 || state.spreadingInfection.length > 0;
+      const hasLocalBiofilm = state.localInfection.length >= 2 || state.odorAfter === 'Obecny';
+      const abiVal = parseNum(state.abi);
+      const isFootOrHeel = /stop|pięt|palc|śródstop/i.test(state.location) || ['KARP-02', 'KARP-04'].includes(state.karpCode);
+      const isIschemic = isPerfusionRelevant() && ((!isNaN(abiVal) && abiVal < 0.8) || state.pulseDorsalis === 'Brak');
+      const dryEscharProtected = state.necrosisDry > 0 && isFootOrHeel && isIschemic;
+
+      let lavaseptic = 'Roztwór 0,9% NaCl lub płyn Ringera';
+      let debridement = 'Delikatne oczyszczanie mechaniczne podczas zmiany opatrunku';
+
+      if (hasSystemicOrSpreading || hasLocalBiofilm) {
+        lavaseptic = 'Lawaseptyk z PHMB, oktenidyną lub podchlorynami (NaOCl/HOCl) – kompres nasączony 10–15 min';
+      }
+      if (dryEscharProtected) {
+        lavaseptic = 'Oczyszczenie powierzchniowe suchego strupa (bez rozmiękczania)';
+        debridement = 'Ostrożnie – nie rozmiękczać suchej martwicy przed oceną naczyniową.';
+      } else if (state.slough >= 30 || state.necrosisDry >= 20) {
+        debridement = 'Opracowanie martwicy/włóknika (mechaniczne, autolityczne lub chirurgiczne wg kompetencji)';
+      }
+
+      recs.push({
+        category: '1. Lawaseptyka i oczyszczanie',
+        dressing: {
+          name: lavaseptic,
+          substance: 'Higiena rany i kontrola obciążenia bakteryjnego',
+          mechanism: debridement,
+          phase: 'Przygotowanie łożyska rany',
+          examples: hasSystemicOrSpreading || hasLocalBiofilm ? 'Prontosan, Octenilin, Granudacyn, Microdacyn' : 'NaCl 0,9%, Ringer'
+        }
+      });
+
+      let primaryKey = 'foam';
+      if (dryEscharProtected) {
+        primaryKey = 'iodine';
+      } else if (state.exudateType === 'Krwisty') {
+        primaryKey = 'alginate';
+      } else if (state.karpCode === 'KARP-08' || state.odorAfter === 'Obecny') {
+        primaryKey = 'charcoal';
+      } else if (hasSystemicOrSpreading || hasLocalBiofilm) {
+        if (state.exudateAmount === 'Brak / sucha' || state.exudateAmount === 'Skąpy') {
+          primaryKey = 'phmb';
+        } else if (state.slough >= 30) {
+          primaryKey = 'honey';
+        } else {
+          primaryKey = 'silver';
+        }
+      } else if (state.necrosisDry >= 30 || state.exudateAmount === 'Brak / sucha') {
+        primaryKey = 'hydrogel';
+      } else if (state.dynamics === 'Bez istotnych zmian' && state.granulation >= 70 && state.slough <= 15) {
+        primaryKey = 'collagen';
+      } else if (state.exudateAmount === 'Obfity' || state.exudateAmount === 'Bardzo obfity') {
+        primaryKey = 'alginate';
+      } else if (state.granulation >= 75 && state.exudateAmount === 'Skąpy' && !hasSystemicOrSpreading) {
+        primaryKey = state.painChange >= 5 ? 'silicone' : 'hydrocolloid';
+      } else {
+        primaryKey = 'foam';
+      }
+
+      recs.push({
+        category: '2. Opatrunek pierwotny (kontaktowy z dnem rany)',
+        dressing: DRESSINGS_DB[primaryKey]
+      });
+
+      let secondaryKey = 'foam';
+      if (state.exudateAmount === 'Obfity' || state.exudateAmount === 'Bardzo obfity') {
+        secondaryKey = 'sap';
+      } else if (primaryKey === 'hydrogel' || primaryKey === 'collagen' || primaryKey === 'alginate') {
+        secondaryKey = 'foam';
+      } else if (primaryKey === 'foam' || primaryKey === 'hydrocolloid') {
+        secondaryKey = 'silicone';
+      }
+
+      recs.push({
+        category: '3. Opatrunek wtórny (chłonny / mocujący / ochrona brzegów)',
+        dressing: DRESSINGS_DB[secondaryKey]
+      });
+
+      return recs;
+    }
+
+    function renderAll() {
+      const evalRes = evaluateRules();
+      renderTriageStrip(evalRes);
+      renderStepper();
+      renderStepContent(evalRes);
+      renderAlertsPanel(evalRes);
+      renderPatientsList();
+    }
+
+    function renderTriageStrip(evalRes) {
+      const strip = document.getElementById('triageStrip');
+      const txt = document.getElementById('triageStripText');
+      const badge = document.getElementById('alertCountBadge');
+
+      strip.className = 'triage-strip level-' + evalRes.maxLevel;
+      badge.textContent = evalRes.alerts.length;
+
+      const labels = [
+        'Brak wskazań do pilnej konsultacji lekarskiej',
+        'Wskazana konsultacja planowa lub modyfikacja postępowania',
+        'Wskazana pilna konsultacja lekarska',
+        'Konieczna pilna interwencja medyczna'
+      ];
+      txt.textContent = labels[evalRes.maxLevel];
+    }
+
+    function renderStepper() {
+      const names = [
+        '1. Pacjent i Brama',
+        '2. Infekcja i Ból',
+        '3. Perfuzja i Stan',
+        '4. Wymiary i Dno',
+        '5. Wysięk i Brzegi',
+        '6. Plan KARP'
+      ];
+      const nav = document.getElementById('stepperNav');
+      nav.innerHTML = `<div class="stepper-grid">` + names.map((label, idx) => {
+        const sNum = idx + 1;
+        const cls = state.step === sNum ? 'step-btn active' : (sNum < state.step ? 'step-btn done' : 'step-btn');
+        return `<button type="button" class="${cls}" onclick="goToStep(${sNum})">${label}</button>`;
+      }).join('') + `</div>`;
+    }
+
+    function goToStep(s) {
+      if (s > 1 && !String(state.patientId || '').trim()) {
+        showToast('Uzupełnij ID / Inicjały pacjenta w Kroku 1.');
+        state.step = 1;
+        renderAll();
+        return;
+      }
+      if (state.step === 4 && s > 4) {
+        const sum = Number(state.necrosisDry) + Number(state.slough) + Number(state.granulation);
+        if (sum !== 100) {
+          showToast('Suma tkanek w łożysku rany musi wynosić 100% (obecnie: ' + sum + '%).');
+          return;
+        }
+      }
+      state.step = s;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateField(key, val) {
+      state[key] = val;
+      saveState();
+      const evalRes = evaluateRules();
+      renderTriageStrip(evalRes);
+      renderAlertsPanel(evalRes);
+    }
+
+    function updateFieldAndRender(key, val) {
+      state[key] = val;
+      saveState();
+      renderAll();
+    }
+
+    function toggleArrayItem(key, val) {
+      const arr = state[key] || [];
+      const idx = arr.indexOf(val);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(val);
+      state[key] = arr;
+      saveState();
+      renderAll();
+    }
+
+    function renderStepContent(evalRes) {
+      const el = document.getElementById('stepContainer');
+      if (state.step === 1) el.innerHTML = renderStep1();
+      else if (state.step === 2) el.innerHTML = renderStep2();
+      else if (state.step === 3) el.innerHTML = renderStep3();
+      else if (state.step === 4) el.innerHTML = renderStep4();
+      else if (state.step === 5) el.innerHTML = renderStep5();
+      else if (state.step === 6) el.innerHTML = renderStep6(evalRes);
+    }
+
+    function renderStep1() {
+      return `
+        <h2 class="card-title">Krok 1: Identyfikacja pacjenta i Brama KARP</h2>
+        <p class="card-desc">Podstawowe dane wizyty oraz wybór wiodącej ścieżki etiologicznej rany</p>
+
+        <div class="section-box">
+          <span class="section-label">Dane pacjenta i wizyty</span>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">ID pacjenta / Inicjały *</label>
+              <input class="input-field" placeholder="np. JK-1954 lub Jan Kowalski" value="${escapeHtml(state.patientId)}" oninput="updateField('patientId', this.value)" />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Wiek (lata)</label>
+                <input class="input-field" type="text" inputmode="numeric" placeholder="np. 68" value="${escapeHtml(state.age)}" oninput="updateField('age', this.value)" />
+              </div>
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Płeć</label>
+                <select class="select-field" onchange="updateFieldAndRender('sex', this.value)">
+                  <option value="K" ${state.sex === 'K' ? 'selected' : ''}>Kobieta</option>
+                  <option value="M" ${state.sex === 'M' ? 'selected' : ''}>Mężczyzna</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Lokalizacja anatomiczna</label>
+              <input class="input-field" placeholder="np. Kostka przyśrodkowa / Pięta" value="${escapeHtml(state.location)}" oninput="updateField('location', this.value)" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Strona ciała</label>
+              <div class="chip-group">
+                ${['P', 'L', 'Linia pośrodkowa'].map(s => `
+                  <button type="button" class="chip-btn ${state.side === s ? 'selected' : ''}" onclick="updateFieldAndRender('side', '${s}')">${s}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">Ścieżka kliniczna KARP (kategoria wiodąca)</span>
+          ${KARP_CATEGORIES.map(cat => `
+            <button type="button" class="karp-option ${state.karpCode === cat.code ? 'selected' : ''}" onclick="updateFieldAndRender('karpCode', '${cat.code}')">
+              <span>${cat.name}</span>
+              <span class="karp-code">${cat.code}</span>
+            </button>
+          `).join('')}
+
+          ${state.karpCode === 'KARP-05' ? `
+            <div style="margin-top:10px;padding:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;">
+              <span class="section-label" style="color:#92400E;">Stopień odleżyny – automatycznie definiuje głębokość struktur:</span>
+              <div class="chip-group">
+                ${['I', 'II', 'III', 'IV', 'Nieokreślony', 'DTI'].map(st => `
+                  <button type="button" class="chip-btn ${state.pressureStage === st ? 'selected' : ''}" onclick="updateFieldAndRender('pressureStage', '${st}')">Stopień ${st}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">Status rozpoznania i czas trwania</span>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Status rozpoznania</label>
+              <div class="chip-group">
+                ${['Potwierdzona', 'Podejrzenie', 'Nieustalona'].map(st => `
+                  <button type="button" class="chip-btn ${state.diagnosisStatus === st ? 'selected' : ''}" onclick="updateFieldAndRender('diagnosisStatus', '${st}')">${st}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Dynamika (wizyta kontrolna)</label>
+              <select class="select-field" onchange="updateFieldAndRender('dynamics', this.value)">
+                ${['Pierwsza wizyta', 'Poprawa', 'Bez istotnych zmian', 'Pogorszenie'].map(d => `
+                  <option value="${d}" ${state.dynamics === d ? 'selected' : ''}>${d}</option>
+                `).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <span></span>
+          <button type="button" class="btn-nav btn-next" onclick="goToStep(2)">Dalej: Infekcja i Ból →</button>
+        </div>
+      `;
+    }
+
+    function renderStep2() {
+      const localOpts = ['Zastój gojenia', 'Krucha krwawiąca ziarnina', 'Nieprzyjemny zapach', 'Wzmożony wysięk/ropa', 'Nasilenie bólu'];
+      const spreadOpts = ['Rozprzestrzeniający się rumień (>2 cm)', 'Zapalenie naczyń chłonnych', 'Narastające stwardnienie', 'Trzeszczenie w tkankach'];
+      const sysOpts = ['Gorączka (>38°C)', 'Dreszcze', 'Pogorszenie stanu ogólnego / splątanie'];
+
+      return `
+        <h2 class="card-title">Krok 2: Zakażenie i Ocena Bólu</h2>
+        <p class="card-desc">Wczesne wychwycenie objawów alarmowych i dobór ochrony przeciwdrobnoustrojowej</p>
+
+        <div class="section-box">
+          <span class="section-label">1. Objawy zakażenia miejscowego lub biofilmu</span>
+          <div class="chip-group">
+            ${localOpts.map(o => `
+              <button type="button" class="chip-btn warn ${state.localInfection.includes(o) ? 'selected' : ''}" onclick="toggleArrayItem('localInfection', '${o}')">${o}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="section-box" style="border-color:#FECACA;background:#FEF2F2;">
+          <span class="section-label" style="color:#991B1B;">2. Objawy szerzenia się zakażenia</span>
+          <div class="chip-group">
+            ${spreadOpts.map(o => `
+              <button type="button" class="chip-btn danger ${state.spreadingInfection.includes(o) ? 'selected' : ''}" onclick="toggleArrayItem('spreadingInfection', '${o}')">${o}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="section-box" style="border-color:#FECACA;background:#FEF2F2;">
+          <span class="section-label" style="color:#991B1B;">3. Objawy ogólnoustrojowe</span>
+          <div class="chip-group">
+            ${sysOpts.map(o => `
+              <button type="button" class="chip-btn danger ${state.systemicSymptoms.includes(o) ? 'selected' : ''}" onclick="toggleArrayItem('systemicSymptoms', '${o}')">${o}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">4. Natężenie bólu w skali NRS (0–10)</span>
+          <div class="slider-row">
+            <div class="slider-head"><span>Ból w spoczynku:</span><span id="painRestVal">${state.painRest} / 10</span></div>
+            <input type="range" min="0" max="10" value="${state.painRest}" oninput="document.getElementById('painRestVal').textContent=this.value+' / 10';updateField('painRest', Number(this.value))" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Ból przy zmianie opatrunku lub oczyszczaniu:</span><span id="painChangeVal">${state.painChange} / 10</span></div>
+            <input type="range" min="0" max="10" value="${state.painChange}" oninput="document.getElementById('painChangeVal').textContent=this.value+' / 10';updateField('painChange', Number(this.value))" />
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn-nav btn-prev" onclick="goToStep(1)">← Wstecz</button>
+          <button type="button" class="btn-nav btn-next" onclick="goToStep(3)">Dalej: Perfuzja i Stan →</button>
+        </div>
+      `;
+    }
+
+    function renderStep3() {
+      const comorbOpts = ['Cukrzyca', 'Miażdżyca / PAD', 'Przewlekła niewydolność żylna', 'Niewydolność serca', 'Przewlekła choroba nerek', 'Niedokrwistość', 'Sterydoterapia / immunosupresja'];
+      const substOpts = ['Nikotyna (papierosy / e-papierosy)', 'Nadużywanie alkoholu', 'Inne substancje psychoaktywne'];
+      const showPerfusion = isPerfusionRelevant();
+      const showOffloading = ['KARP-04', 'KARP-05'].includes(state.karpCode) || /stop|pięt|palc|śródstop/i.test(state.location);
+
+      return `
+        <h2 class="card-title">Krok 3: Perfuzja, Odżywienie i Czynniki Ogólnoustrojowe</h2>
+        <p class="card-desc">Weryfikacja bezpieczeństwa kompresjoterapii, ukrwienia i barier gojenia</p>
+
+        ${showPerfusion ? `
+          <div class="section-box">
+            <span class="section-label">1. Perfuzja i krążenie obwodowe</span>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Tętno na t. grzbietowej stopy</label>
+                <select class="select-field" onchange="updateFieldAndRender('pulseDorsalis', this.value)">
+                  ${['Wyczuwalne', 'Osłabione', 'Brak'].map(v => `<option value="${v}" ${state.pulseDorsalis === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Tętno na t. piszczelowej tylnej</label>
+                <select class="select-field" onchange="updateFieldAndRender('pulseTibialis', this.value)">
+                  ${['Wyczuwalne', 'Osłabione', 'Brak'].map(v => `<option value="${v}" ${state.pulseTibialis === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Wskaźnik kostka–ramię (ABI)</label>
+                <input class="input-field" type="text" inputmode="decimal" placeholder="np. 0,95" value="${escapeHtml(state.abi)}" oninput="updateField('abi', this.value)" />
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.76rem;margin-top:6px;cursor:pointer;">
+                  <input type="checkbox" ${state.abiUnreliable ? 'checked' : ''} onchange="updateFieldAndRender('abiUnreliable', this.checked)" />
+                  ABI niewiarygodny (sztywność naczyń &gt; 1,3)
+                </label>
+              </div>
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Wskaźnik paluch–ramię (TBI)</label>
+                <input class="input-field" type="text" inputmode="decimal" placeholder="np. 0,65" value="${escapeHtml(state.tbi)}" oninput="updateField('tbi', this.value)" />
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="section-box" style="background:#F0FDFA;border-color:#99F6E4;">
+            <span class="section-label" style="color:#0F766E;">1. Perfuzja kończyny dolnej</span>
+            <div style="font-size:0.8rem;color:#134E4A;">
+              Dla wybranej ścieżki odleżynowej (${state.karpCode}) bez zaznaczonej miażdżycy lub cukrzycy pomiar ABI/TBI i tętna na stopie nie jest wymagany.
+            </div>
+          </div>
+        `}
+
+        <div class="section-box">
+          <span class="section-label">2. Choroby współistniejące${showOffloading ? ' i odciążenie' : ''}</span>
+          <div class="chip-group" style="margin-bottom:${showOffloading ? '10px' : '0'};">
+            ${comorbOpts.map(c => `
+              <button type="button" class="chip-btn ${state.comorbidities.includes(c) ? 'selected' : ''}" onclick="toggleArrayItem('comorbidities', '${c}')">${c}</button>
+            `).join('')}
+          </div>
+          ${showOffloading ? `
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Odciążenie miejscowe wdrożone</label>
+              <div class="chip-group">
+                ${['Tak', 'Nie', 'Nie dotyczy'].map(v => `
+                  <button type="button" class="chip-btn ${state.offloading === v ? 'selected' : ''}" onclick="updateFieldAndRender('offloading', '${v}')">${v}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">3. Stan odżywienia, nawodnienie i używki</span>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Stan odżywienia</label>
+              <div class="chip-group">
+                ${['Prawidłowy', 'Ryzyko niedożywienia', 'Niedożywienie'].map(n => `
+                  <button type="button" class="chip-btn ${n === 'Niedożywienie' ? 'warn' : ''} ${state.nutritionStatus === n ? 'selected' : ''}" onclick="updateFieldAndRender('nutritionStatus', '${n}')">${n}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Stan nawodnienia</label>
+              <div class="chip-group">
+                ${['Prawidłowe', 'Cechy odwodnienia'].map(h => `
+                  <button type="button" class="chip-btn ${h !== 'Prawidłowe' ? 'warn' : ''} ${state.hydrationStatus === h ? 'selected' : ''}" onclick="updateFieldAndRender('hydrationStatus', '${h}')">${h}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">BMI (kg/m²)</label>
+              <input class="input-field" type="text" inputmode="decimal" placeholder="np. 24,5" value="${escapeHtml(state.bmi)}" oninput="updateField('bmi', this.value)" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Albumina / Białko całkowite</label>
+              <input class="input-field" type="text" placeholder="np. 3,8 g/dl" value="${escapeHtml(state.albumin)}" oninput="updateField('albumin', this.value)" />
+            </div>
+          </div>
+
+          <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:6px;">Używki zaburzające mikrokrążenie i regenerację</label>
+          <div class="chip-group" style="margin-bottom:8px;">
+            ${substOpts.map(s => `
+              <button type="button" class="chip-btn warn ${state.substances.includes(s) ? 'selected' : ''}" onclick="toggleArrayItem('substances', '${s}')">${s}</button>
+            `).join('')}
+          </div>
+          <input class="input-field" placeholder="Uwagi dot. używek..." value="${escapeHtml(state.substanceOther)}" oninput="updateField('substanceOther', this.value)" />
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn-nav btn-prev" onclick="goToStep(2)">← Wstecz</button>
+          <button type="button" class="btn-nav btn-next" onclick="goToStep(4)">Dalej: Wymiary i Dno →</button>
+        </div>
+      `;
+    }
+
+    function renderStep4() {
+      const L = parseNum(state.lengthCm) || 0;
+      const W = parseNum(state.widthCm) || 0;
+      const Dmax = parseNum(state.depthMaxCm) || 0;
+      const ellipseArea = (L * W * 0.785).toFixed(2);
+      const kundinVol = (L * W * Dmax * 0.327).toFixed(2);
+      const tissueSum = Number(state.necrosisDry) + Number(state.slough) + Number(state.granulation);
+
+      return `
+        <h2 class="card-title">Krok 4: Wymiary, Kubatura i Łożysko Rany</h2>
+        <p class="card-desc">Pomiary geometryczne, kieszenie/przetoki na tarczy zegara oraz bilans tkanek (100%)</p>
+
+        <div class="section-box">
+          <span class="section-label">1. Wymiary liniowe i kubatura</span>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Długość maks. (cm)</label>
+              <input class="input-field" type="text" inputmode="decimal" value="${escapeHtml(state.lengthCm)}" oninput="updateField('lengthCm', this.value);updateGeometryPreview();" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Szerokość prostopadła (cm)</label>
+              <input class="input-field" type="text" inputmode="decimal" value="${escapeHtml(state.widthCm)}" oninput="updateField('widthCm', this.value);updateGeometryPreview();" />
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Głębokość dominująca (cm)</label>
+              <input class="input-field" type="text" inputmode="decimal" value="${escapeHtml(state.depthDomCm)}" oninput="updateField('depthDomCm', this.value)" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Głębokość maks. (cm) + godzina</label>
+              <div style="display:flex;gap:6px;">
+                <input class="input-field" type="text" inputmode="decimal" value="${escapeHtml(state.depthMaxCm)}" oninput="updateField('depthMaxCm', this.value);updateGeometryPreview();" />
+                <button type="button" class="chip-btn" style="white-space:nowrap;" onclick="openClockModal('depthMaxHour', 'Najgłębszy punkt rany')">🕒 ${state.depthMaxHour}</button>
+              </div>
+            </div>
+          </div>
+          <div id="geometrySummaryBox" style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;font-size:0.8rem;color:#1E3A8A;">
+            <strong>Pole elipsy (×0,785):</strong> ${ellipseArea} cm² &nbsp;|&nbsp;
+            <strong>Kubatura (×0,327):</strong> ${kundinVol} cm³
+          </div>
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">2. Podminowanie (kieszenie) i tunelowanie (przetoki)</span>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Podminowanie brzegu</label>
+              <div class="chip-group" style="margin-bottom:6px;">
+                ${['Nieobecne', 'Obecne'].map(v => `
+                  <button type="button" class="chip-btn ${state.undermining === v ? 'selected' : ''}" onclick="handleUnderminingSelect('${v}')">${v}</button>
+                `).join('')}
+              </div>
+              ${state.undermining === 'Obecne' ? `
+                <div style="font-size:0.78rem;background:#FFF;padding:8px;border-radius:8px;border:1px solid #CBD5E1;">
+                  Od <button type="button" class="chip-btn" style="padding:3px 7px;" onclick="openClockModal('underminingFrom', 'Początek podminowania')">🕒 ${state.underminingFrom}</button>
+                  do <button type="button" class="chip-btn" style="padding:3px 7px;" onclick="openClockModal('underminingTo', 'Koniec podminowania')">🕒 ${state.underminingTo}</button>
+                  <div style="margin-top:6px;">Głębokość (cm): <input class="input-field" type="text" inputmode="decimal" style="padding:5px 8px;width:90px;display:inline-block;" value="${escapeHtml(state.underminingCm)}" oninput="updateField('underminingCm', this.value)" /></div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Tunelowanie / przetoka</label>
+              <div class="chip-group" style="margin-bottom:6px;">
+                ${['Nieobecne', 'Obecne'].map(v => `
+                  <button type="button" class="chip-btn ${state.tunneling === v ? 'selected' : ''}" onclick="handleTunnelSelect('${v}')">${v}</button>
+                `).join('')}
+              </div>
+              ${state.tunneling === 'Obecne' ? `
+                <div style="font-size:0.78rem;background:#FFF;padding:8px;border-radius:8px;border:1px solid #CBD5E1;">
+                  Kierunek: <button type="button" class="chip-btn" style="padding:3px 7px;" onclick="openClockModal('tunnelHour', 'Kierunek tunelu / przetoki')">🕒 ${state.tunnelHour}</button>
+                  <div style="margin-top:6px;">Długość (cm): <input class="input-field" type="text" inputmode="decimal" style="padding:5px 8px;width:90px;display:inline-block;" value="${escapeHtml(state.tunnelCm)}" oninput="updateField('tunnelCm', this.value)" /></div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">3. Najgłębsza zajęta lub odsłonięta struktura</span>
+          ${state.karpCode === 'KARP-05' ? `
+            <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px;font-size:0.82rem;color:#065F46;">
+              ✓ Określono na podstawie odleżyny <strong>Stopnia ${state.pressureStage}</strong>: <strong>${getEffectiveDeepStructure()}</strong>
+            </div>
+          ` : `
+            <div class="chip-group" style="margin-bottom:8px;">
+              ${['Brak (naskórek/skóra)', 'Tkanka podskórna', 'Powięź / mięsień', 'Ścięgno / torebka', 'Kość', 'Staw', 'Naczynie'].map(st => `
+                <button type="button" class="chip-btn ${['Kość','Staw','Naczynie'].includes(st) ? 'danger' : ''} ${state.deepStructure === st ? 'selected' : ''}" onclick="updateFieldAndRender('deepStructure', '${st}')">${st}</button>
+              `).join('')}
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;color:#991B1B;cursor:pointer;">
+              <input type="checkbox" ${state.probeToBone ? 'checked' : ''} onchange="updateFieldAndRender('probeToBone', this.checked)" />
+              Dodatni test Probe-to-Bone (wyczuwalna kość zgłębnikiem)
+            </label>
+          `}
+        </div>
+
+        <div class="section-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="section-label" style="margin:0;">4. Udział tkanek w łożysku (Suma = 100%)</span>
+            <span id="tissueSumBadge" style="font-weight:800;font-size:0.85rem;color:${tissueSum === 100 ? '#059669' : '#DC2626'};">Suma: ${tissueSum}%</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Martwica sucha (czarna/brązowa):</span><span id="necrosisVal">${state.necrosisDry}%</span></div>
+            <input type="range" min="0" max="100" step="5" value="${state.necrosisDry}" oninput="document.getElementById('necrosisVal').textContent=this.value+'%';updateField('necrosisDry', Number(this.value));updateTissueSumLabel();" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Martwica rozpływna / włóknik (żółta):</span><span id="sloughVal">${state.slough}%</span></div>
+            <input type="range" min="0" max="100" step="5" value="${state.slough}" oninput="document.getElementById('sloughVal').textContent=this.value+'%';updateField('slough', Number(this.value));updateTissueSumLabel();" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Ziarnina (czerwona):</span><span id="granulationVal">${state.granulation}%</span></div>
+            <input type="range" min="0" max="100" step="5" value="${state.granulation}" oninput="document.getElementById('granulationVal').textContent=this.value+'%';updateField('granulation', Number(this.value));updateTissueSumLabel();" />
+          </div>
+          ${tissueSum !== 100 ? `
+            <button type="button" class="chip-btn" style="background:#FEF2F2;border-color:#FECACA;color:#991B1B;" onclick="normalizeTissues()">Wyrównaj automatycznie do 100%</button>
+          ` : ''}
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn-nav btn-prev" onclick="goToStep(3)">← Wstecz</button>
+          <button type="button" class="btn-nav btn-next" onclick="goToStep(5)">Dalej: Wysięk i Brzegi →</button>
+        </div>
+      `;
+    }
+
+    function updateGeometryPreview() {
+      const box = document.getElementById('geometrySummaryBox');
+      if (!box) return;
+      const L = parseNum(state.lengthCm) || 0;
+      const W = parseNum(state.widthCm) || 0;
+      const Dmax = parseNum(state.depthMaxCm) || 0;
+      box.innerHTML = `<strong>Pole elipsy (×0,785):</strong> ${(L * W * 0.785).toFixed(2)} cm² &nbsp;|&nbsp; <strong>Kubatura (×0,327):</strong> ${(L * W * Dmax * 0.327).toFixed(2)} cm³`;
+    }
+
+    function updateTissueSumLabel() {
+      const badge = document.getElementById('tissueSumBadge');
+      if (!badge) return;
+      const sum = Number(state.necrosisDry) + Number(state.slough) + Number(state.granulation);
+      badge.textContent = 'Suma: ' + sum + '%';
+      badge.style.color = sum === 100 ? '#059669' : '#DC2626';
+    }
+
+    function normalizeTissues() {
+      const rest = 100 - (Number(state.necrosisDry) + Number(state.slough));
+      if (rest >= 0) {
+        state.granulation = rest;
+      } else {
+        state.necrosisDry = 0;
+        state.slough = 50;
+        state.granulation = 50;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderStep5() {
+      const qLabels = {
+        Q1: 'Ćwiartka I (12:00–3:00)',
+        Q2: 'Ćwiartka II (3:00–6:00)',
+        Q3: 'Ćwiartka III (6:00–9:00)',
+        Q4: 'Ćwiartka IV (9:00–12:00)'
+      };
+      const qColor = (status) => {
+        if (status === 'Prawidłowy') return '#10B981';
+        if (status === 'Maceracja') return '#3B82F6';
+        if (status === 'Hiperkeratoza') return '#F59E0B';
+        return '#EF4444';
+      };
+
+      return `
+        <h2 class="card-title">Krok 5: Wysięk, Zapach i Sektorowość Brzegów (4 ćwiartki)</h2>
+        <p class="card-desc">Ocena wilgotności rany, różnicowanie zapachu oraz mapowanie brzegów</p>
+
+        <div class="section-box">
+          <span class="section-label">1. Wysięk z rany</span>
+          <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:4px;">Ilość wysięku</label>
+          <div class="chip-group" style="margin-bottom:10px;">
+            ${['Brak / sucha', 'Skąpy', 'Umiarkowany', 'Obfity', 'Bardzo obfity'].map(v => `
+              <button type="button" class="chip-btn ${state.exudateAmount === v ? 'selected' : ''}" onclick="updateFieldAndRender('exudateAmount', '${v}')">${v}</button>
+            `).join('')}
+          </div>
+
+          ${state.exudateAmount !== 'Brak / sucha' ? `
+            <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:4px;">Charakter wysięku</label>
+            <div class="chip-group">
+              ${['Surowiczy', 'Surowiczo-krwisty', 'Krwisty', 'Mętny / gęsty', 'Ropny'].map(v => `
+                <button type="button" class="chip-btn ${v === 'Krwisty' || v === 'Ropny' ? 'warn' : ''} ${state.exudateType === v ? 'selected' : ''}" onclick="updateFieldAndRender('exudateType', '${v}')">${v}</button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">2. Ocena zapachu (przed i po oczyszczeniu)</span>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:0.75rem;font-weight:700;">Zapach PRZED oczyszczeniem</label>
+              <div class="chip-group">
+                ${['Nieobecny', 'Obecny'].map(v => `
+                  <button type="button" class="chip-btn ${state.odorBefore === v ? 'selected' : ''}" onclick="updateFieldAndRender('odorBefore', '${v}')">${v}</button>
+                `).join('')}
+              </div>
+            </div>
+            ${state.odorBefore === 'Obecny' ? `
+              <div>
+                <label style="font-size:0.75rem;font-weight:700;">Zapach PO oczyszczeniu rany</label>
+                <div class="chip-group">
+                  ${['Nieobecny', 'Obecny'].map(v => `
+                    <button type="button" class="chip-btn ${v === 'Obecny' ? 'warn' : ''} ${state.odorAfter === v ? 'selected' : ''}" onclick="updateFieldAndRender('odorAfter', '${v}')">${v}</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">3. Koło 4-ćwiartkowe oceny brzegów (dotknij ćwiartkę)</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+            <svg viewBox="0 0 180 180" width="160" height="160" style="flex-shrink:0;margin:0 auto;">
+              <path d="M90,90 L90,10 A80,80 0 0,1 170,90 Z" fill="${qColor(state.quadrants.Q1)}" opacity="${state.selectedQuadrant === 'Q1' ? '1' : '0.75'}" stroke="#FFFFFF" stroke-width="3" style="cursor:pointer;" onclick="updateFieldAndRender('selectedQuadrant','Q1')"/>
+              <path d="M90,90 L170,90 A80,80 0 0,1 90,170 Z" fill="${qColor(state.quadrants.Q2)}" opacity="${state.selectedQuadrant === 'Q2' ? '1' : '0.75'}" stroke="#FFFFFF" stroke-width="3" style="cursor:pointer;" onclick="updateFieldAndRender('selectedQuadrant','Q2')"/>
+              <path d="M90,90 L90,170 A80,80 0 0,1 10,90 Z" fill="${qColor(state.quadrants.Q3)}" opacity="${state.selectedQuadrant === 'Q3' ? '1' : '0.75'}" stroke="#FFFFFF" stroke-width="3" style="cursor:pointer;" onclick="updateFieldAndRender('selectedQuadrant','Q3')"/>
+              <path d="M90,90 L10,90 A80,80 0 0,1 90,10 Z" fill="${qColor(state.quadrants.Q4)}" opacity="${state.selectedQuadrant === 'Q4' ? '1' : '0.75'}" stroke="#FFFFFF" stroke-width="3" style="cursor:pointer;" onclick="updateFieldAndRender('selectedQuadrant','Q4')"/>
+              <circle cx="90" cy="90" r="28" fill="#FEF2F2" stroke="#FFFFFF" stroke-width="2"/>
+              <text x="90" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">RANA</text>
+              <text x="130" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">Q1</text>
+              <text x="130" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">Q2</text>
+              <text x="50" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">Q3</text>
+              <text x="50" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">Q4</text>
+            </svg>
+
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:0.82rem;font-weight:800;margin-bottom:6px;color:#0F172A;">
+                Edytujesz: ${qLabels[state.selectedQuadrant]}
+              </div>
+              <div class="chip-group">
+                ${['Prawidłowy', 'Maceracja', 'Hiperkeratoza', 'Zwałowane (epibole)', 'Stan zapalny'].map(st => `
+                  <button type="button" class="chip-btn ${state.quadrants[state.selectedQuadrant] === st ? 'selected' : ''}" onclick="setQuadrantStatus('${state.selectedQuadrant}', '${st}')">${st}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">4. Skóra otaczająca ranę</span>
+          <div class="chip-group">
+            ${['Zdrowa', 'Maceracja', 'Rumień', 'Obrzęk', 'Wyprysk / wyprzenie', 'Hiperkeratoza', 'Suchość / łuszczenie'].map(sk => `
+              <button type="button" class="chip-btn ${state.surroundingSkin.includes(sk) ? 'selected' : ''}" onclick="toggleArrayItem('surroundingSkin', '${sk}')">${sk}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn-nav btn-prev" onclick="goToStep(4)">← Wstecz</button>
+          <button type="button" class="btn-nav btn-next" onclick="goToStep(6)">Generuj Plan KARP →</button>
+        </div>
+      `;
+    }
+
+    function setQuadrantStatus(q, st) {
+      state.quadrants[q] = st;
+      saveState();
+      renderAll();
+    }
+
+    function renderStep6(evalRes) {
+      const recs = generateRecommendations(evalRes);
+      const hasMaceration = Object.values(state.quadrants).includes('Maceracja') || state.surroundingSkin.includes('Maceracja');
+      const hasHyperkeratosis = Object.values(state.quadrants).includes('Hiperkeratoza') || state.surroundingSkin.includes('Hiperkeratoza');
+
+      return `
+        <h2 class="card-title">Krok 6: Podsumowanie Kliniczne i Plan Postępowania KARP</h2>
+        <p class="card-desc">Gotowa karta wizyty dla pacjenta <strong>${escapeHtml(state.patientId || 'Brak ID')}</strong> (${state.karpCode})</p>
+
+        <div class="section-box">
+          <span class="section-label">Rekomendowany dobór procedur i opatrunków</span>
+          ${recs.map(r => `
+            <div class="rec-box">
+              <div style="font-size:0.72rem;font-weight:700;color:#0F766E;text-transform:uppercase;">${r.category}</div>
+              <div class="rec-header">${r.dressing.name}</div>
+              <div class="rec-meta"><strong>Skład / substancja:</strong> ${r.dressing.substance}</div>
+              <div class="rec-meta"><strong>Mechanizm:</strong> ${r.dressing.mechanism}</div>
+              <div class="rec-meta"><strong>Faza gojenia:</strong> ${r.dressing.phase}</div>
+              <div class="rec-meta"><strong>Przykłady wyrobów:</strong> <em>${r.dressing.examples}</em></div>
+            </div>
+          `).join('')}
+
+          ${hasMaceration ? `
+            <div class="alert-card blue">
+              <span class="alert-title">Ochrona brzegów przed maceracją:</span>
+              Zastosuj preparat barierowy (krem lub film ochronny) w obszarach brzegów wykazujących macerację.
+            </div>
+          ` : ''}
+
+          ${hasHyperkeratosis ? `
+            <div class="alert-card amber">
+              <span class="alert-title">Opracowanie hiperkeratozy:</span>
+              Usuń zrogowaciały naskórek na brzegu rany i pielęgnuj skórę wokół preparatem nawilżającym lub z mocznikiem.
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="section-box">
+          <span class="section-label">Uwagi własne i zalecenia dla pacjenta</span>
+          <textarea class="textarea-field" rows="3" placeholder="Wpisz częstość zmiany opatrunku, zalecenia odciążenia, termin kolejnej kontroli..." oninput="updateField('notes', this.value)">${escapeHtml(state.notes)}</textarea>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <button type="button" class="btn-nav btn-prev" onclick="goToStep(5)">← Wstecz</button>
+          <button type="button" class="btn-nav btn-next" style="max-width:none;" onclick="copySummary()">📋 Kopiuj raport do dokumentacji</button>
+          <button type="button" class="btn-nav btn-next" style="max-width:none;background:#0B2239;" onclick="saveCurrentPatientToList()">💾 Zapisz do listy (max 15)</button>
+        </div>
+
+        <div class="alert-card red" style="margin-top:18px;">
+          <span class="alert-title">Ważna informacja</span>
+          Podane informacje mają charakter wyłącznie pomocniczo-edukacyjny i nie stanowią pełnoprawnej porady medycznej ani diagnozy. Ostateczną decyzję terapeutyczną zawsze podejmuje uprawniony personel medyczny na podstawie bezpośredniego badania pacjenta.
+        </div>
+
+        <div class="section-box" style="background:#F8FAFC;border-color:#CBD5E1;margin-top:10px;">
+          <span class="section-label">Opracowano na podstawie</span>
+          <div style="font-size:0.8rem;color:#334155;">
+            Wytyczne i konsensusy kliniczne: <strong>Polskie Towarzystwo Leczenia Ran</strong>, <strong>Polskie Towarzystwo Diabetologiczne</strong>, <strong>European Wound Management Association (EWMA)</strong>, <strong>International Wound Infection Institute (IWII)</strong> oraz zalecenia <strong>NPIAP / EPUAP</strong>.
+          </div>
+        </div>
+
+        <div class="section-box" style="background:#F1F5F9;border-color:#CBD5E1;margin-top:10px;">
+          <span class="section-label">Kluczowe informacje</span>
+          <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:#1E293B;">
+            <li>Skuteczność zastosowanego opatrunku przeciwdrobnoustrojowego oceń najpóźniej po 2 tygodniach.</li>
+            <li>Nie łącz środków chemicznie niezgodnych (np. preparatów jodu z oktenidyną, PHMB lub srebrem).</li>
+            <li>Nie rozmiękczaj suchej martwicy na kończynie niedokrwionej przed oceną perfuzji i ewentualną rewaskularyzacją.</li>
+            <li>Przy braku poprawy po 4 tygodniach zweryfikuj rozpoznanie, ukrwienie oraz dotychczasowy plan postępowania.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderAlertsPanel(evalRes) {
+      const box = document.getElementById('alertsList');
+      if (evalRes.alerts.length === 0) {
+        box.innerHTML = `
+          <div class="alert-card green">
+            <span class="alert-title">✓ Brak aktywnych flag ostrzegawczych</span>
+            Parametry mieszczą się w standardowej ścieżce postępowania zachowawczego.
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = evalRes.alerts.map(a => `
+        <div class="alert-card ${a.type}">
+          <span class="alert-title">${a.title}</span>
+          <div>${a.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function handleUnderminingSelect(val) {
+      state.undermining = val;
+      saveState();
+      renderAll();
+      if (val === 'Obecne') {
+        openClockModal('underminingFrom', 'Początek podminowania (godz. od)');
+      }
+    }
+
+    function handleTunnelSelect(val) {
+      state.tunneling = val;
+      saveState();
+      renderAll();
+      if (val === 'Obecne') {
+        openClockModal('tunnelHour', 'Kierunek tunelu / przetoki');
+      }
+    }
+
+    function openClockModal(targetKey, title) {
+      clockTarget = targetKey;
+      tempHour = state[targetKey] || '12:00';
+      document.getElementById('clockModalTitle').textContent = title;
+      document.getElementById('clockHourDisplay').textContent = tempHour;
+      renderQuickHours();
+      updateClockVisual(tempHour);
+      document.getElementById('clockModal').classList.add('open');
+    }
+
+    function closeClockModal() {
+      document.getElementById('clockModal').classList.remove('open');
+    }
+
+    function confirmClockHour() {
+      if (clockTarget) {
+        state[clockTarget] = tempHour;
+        saveState();
+        renderAll();
+      }
+      closeClockModal();
+    }
+
+    function renderQuickHours() {
+      const container = document.getElementById('quickHours');
+      container.innerHTML = ['12:00','1:00','2:00','3:00','4:00','5:00','6:00','7:00','8:00','9:00','10:00','11:00'].map(h => `
+        <button type="button" class="chip-btn ${tempHour === h ? 'selected' : ''}" style="padding:4px 8px;font-size:0.74rem;" onclick="selectClockHour('${h}')">${h}</button>
+      `).join('');
+    }
+
+    function selectClockHour(h) {
+      tempHour = h;
+      document.getElementById('clockHourDisplay').textContent = h;
+      updateClockVisual(h);
+      renderQuickHours();
+    }
+
+    function updateClockVisual(hourStr) {
+      const hr = parseInt(hourStr.split(':')[0], 10) % 12;
+      const angleRad = (hr * 30 - 90) * (Math.PI / 180);
+      const r = 82;
+      const x = 120 + r * Math.cos(angleRad);
+      const y = 120 + r * Math.sin(angleRad);
+      document.getElementById('clockHand').setAttribute('x2', x);
+      document.getElementById('clockHand').setAttribute('y2', y);
+      document.getElementById('clockKnob').setAttribute('cx', x);
+      document.getElementById('clockKnob').setAttribute('cy', y);
+    }
+
+    (function initClockPointer() {
+      const svg = document.getElementById('clockSvg');
+      let dragging = false;
+      const handlePoint = (clientX, clientY) => {
+        const rect = svg.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let deg = Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI) + 90;
+        if (deg < 0) deg += 360;
+        let hr = Math.round(deg / 30);
+        if (hr === 0 || hr === 12) hr = 12;
+        selectClockHour(hr + ':00');
+      };
+      svg.addEventListener('mousedown', (e) => { dragging = true; handlePoint(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', (e) => { if (dragging) handlePoint(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      svg.addEventListener('touchstart', (e) => { dragging = true; handlePoint(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      svg.addEventListener('touchmove', (e) => { if (dragging) handlePoint(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      svg.addEventListener('touchend', () => { dragging = false; });
+    })();
+
+    function copySummary() {
+      const evalRes = evaluateRules();
+      const recs = generateRecommendations(evalRes);
+      const L = parseNum(state.lengthCm) || 0;
+      const W = parseNum(state.widthCm) || 0;
+      const Dmax = parseNum(state.depthMaxCm) || 0;
+
+      const lines = [
+        '=== KARP – KARTA ANALIZY RANY POWIKŁANEJ ===',
+        'Autor: mgr Rafał Markowski',
+        `Pacjent: ${state.patientId} | Wiek: ${state.age} | Płeć: ${state.sex}`,
+        `Ścieżka: ${state.karpCode}${state.karpCode === 'KARP-05' ? ' (Stopień ' + state.pressureStage + ')' : ''} | Status: ${state.diagnosisStatus}`,
+        `Lokalizacja: ${state.location} (${state.side})`,
+        `Wymiary: ${L} x ${W} cm | Gł. maks.: ${Dmax} cm (godz. ${state.depthMaxHour}) | Pole elipsy: ${(L*W*0.785).toFixed(2)} cm² | Kubatura: ${(L*W*Dmax*0.327).toFixed(2)} cm³`,
+        `Łożysko: Martwica sucha ${state.necrosisDry}%, Włóknik/martwica rozpł. ${state.slough}%, Ziarnina ${state.granulation}%`,
+        `Wysięk: ${state.exudateAmount} (${state.exudateType}) | Brzegi: Q1=${state.quadrants.Q1}, Q2=${state.quadrants.Q2}, Q3=${state.quadrants.Q3}, Q4=${state.quadrants.Q4}`,
+        isPerfusionRelevant() ? `Perfuzja: ABI=${state.abi || 'b/d'}, TBI=${state.tbi || 'b/d'}` : 'Perfuzja kończyny dolnej: nie dotyczy',
+        `Odżywienie: ${state.nutritionStatus}`,
+        '--- REKOMENDOWANE POSTĘPOWANIE ---',
+        ...recs.map(r => `• ${r.category}: ${r.dressing.name} (${r.dressing.examples})`),
+        state.notes ? `Uwagi: ${state.notes}` : ''
+      ].filter(Boolean).join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Raport KARP skopiowany do schowka!');
+      } catch (e) {
+        showToast('Nie udało się skopiować.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
